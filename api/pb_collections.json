@@ -1,0 +1,79 @@
+[
+  {
+    "name": "licenses",
+    "type": "auth",
+    "listRule": "@request.auth.id = id || (@request.auth.plan = 'admin' && @request.auth.status = 'active')",
+    "viewRule": "@request.auth.id = id || (@request.auth.plan = 'admin' && @request.auth.status = 'active')",
+    "createRule": "@request.body.setup_token = 'JNX-SETUP-7K3M9Q4T' || (@request.auth.plan = 'admin' && @request.auth.status = 'active')",
+    "updateRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "deleteRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "fields": [
+      { "name": "plan", "type": "select", "values": ["basic", "pro", "lifetime", "admin"], "maxSelect": 1 },
+      { "name": "max_devices", "type": "number" },
+      { "name": "expires_at", "type": "date" },
+      { "name": "status", "type": "select", "values": ["active", "revoked"], "maxSelect": 1 },
+      { "name": "note", "type": "text", "max": 400 },
+      { "name": "batch", "type": "text", "max": 64 },
+      { "name": "device_count", "type": "number" },
+      { "name": "last_seen", "type": "date" },
+      { "name": "setup_token", "type": "text", "max": 80 },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "jnx_devices",
+    "type": "base",
+    "listRule": "@request.auth.id != '' && license = @request.auth.id",
+    "viewRule": "@request.auth.id != '' && license = @request.auth.id",
+    "createRule": "@request.auth.id != '' && license = @request.auth.id",
+    "updateRule": "@request.auth.id != '' && license = @request.auth.id",
+    "deleteRule": "@request.auth.id != '' && license = @request.auth.id",
+    "fields": [
+      { "name": "license", "type": "relation", "collectionId": "licenses", "maxSelect": 1 },
+      { "name": "device_id", "type": "text", "required": true, "max": 128 },
+      { "name": "device_name", "type": "text", "max": 120 },
+      { "name": "platform", "type": "text", "max": 60 },
+      { "name": "app_version", "type": "text", "max": 40 },
+      { "name": "status", "type": "select", "values": ["active", "blocked"], "maxSelect": 1 },
+      { "name": "first_seen", "type": "date" },
+      { "name": "last_seen", "type": "date" },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "jnx_catalog",
+    "type": "base",
+    "listRule": "@request.auth.id != '' && @request.auth.status = 'active' && @request.auth.expires_at > @now",
+    "viewRule": "@request.auth.id != '' && @request.auth.status = 'active' && @request.auth.expires_at > @now",
+    "createRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "updateRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "deleteRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "fields": [
+      { "name": "game", "type": "text", "required": true, "max": 40 },
+      { "name": "game_build", "type": "text", "max": 60 },
+      { "name": "version", "type": "number" },
+      { "name": "rules", "type": "json" },
+      { "name": "status", "type": "select", "values": ["published", "archived"], "maxSelect": 1 },
+      { "name": "notes", "type": "text", "max": 500 },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "jnx_events",
+    "type": "base",
+    "listRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "viewRule": "@request.auth.plan = 'admin' && @request.auth.status = 'active'",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "kind", "type": "text", "max": 40 },
+      { "name": "detail", "type": "json" },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  }
+]

@@ -1,0 +1,71 @@
+name: JNXSb4
+options:
+  bundleIdPrefix: com.jnx
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    ENABLE_BITCODE: "NO"
+    ALWAYS_SEARCH_USER_PATHS: "NO"
+    CLANG_ENABLE_MODULES: "YES"
+
+targets:
+  JNXSb4:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/Shared
+      - path: Sources/User
+    settings:
+      base:
+        PRODUCT_NAME: JNXSb4
+        PRODUCT_BUNDLE_IDENTIFIER: com.jnx.sb4
+        INFOPLIST_FILE: Resources/User-Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+
+  JNXSb4Admin:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/Shared
+      - path: Sources/Admin
+    settings:
+      base:
+        PRODUCT_NAME: JNXSb4Admin
+        PRODUCT_BUNDLE_IDENTIFIER: com.jnx.sb4admin
+        INFOPLIST_FILE: Resources/Admin-Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+
+schemes:
+  JNXSb4:
+    build:
+      targets:
+        JNXSb4: all
+    run:
+      config: Release
+    archive:
+      config: Release
+  JNXSb4Admin:
+    build:
+      targets:
+        JNXSb4Admin: all
+    run:
+      config: Release
+    archive:
+      config: Release

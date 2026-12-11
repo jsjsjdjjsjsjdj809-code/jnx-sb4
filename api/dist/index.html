@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JNX SB4 · Admin</title>
+<style>
+  :root{--bg:#06070d;--card:#11141f;--line:#1f2436;--txt:#e8ecf7;--dim:#8b93ab;--acc:#37f5c1;--acc2:#7b5cff;--warn:#ff5470}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:radial-gradient(1100px 550px at 85% -10%,#1a1040 0%,transparent 60%),radial-gradient(800px 450px at 0% 0%,#03302c 0%,transparent 55%),var(--bg);
+       color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:16px 14px 90px}
+  h1{font-size:20px;margin:0;letter-spacing:.5px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#04120f}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  label{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin:8px 0 4px}
+  input,select,textarea{width:100%;background:#0a0c15;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit}
+  textarea{min-height:130px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  button{border:0;border-radius:11px;padding:12px 16px;font-size:15px;font-weight:650;background:var(--acc);color:#04120f;flex:1;min-width:110px}
+  button.ghost{background:#1a1f30;color:var(--txt);border:1px solid var(--line)}
+  button.danger{background:var(--warn);color:#1a0007}
+  button:active{transform:scale(.985)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:#0a0c15;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:19px;color:var(--acc)}
+  .stat span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+  .key{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .key:last-child{border-bottom:0}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.4px}
+  .pill{font-size:10px;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.6px}
+  .pill.active{background:rgba(55,245,193,.12);color:var(--acc)}
+  .pill.revoked{background:rgba(255,84,112,.14);color:var(--warn)}
+  .pill.expired{background:rgba(255,196,84,.14);color:#ffc454}
+  .meta{font-size:11px;color:var(--dim)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1a1f30;border:1px solid var(--line);padding:11px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:13px}
+  .toast.on{opacity:1}
+  .tabs{display:flex;gap:6px;margin:14px 0 10px;overflow:auto}
+  .tabs button{flex:0 0 auto;min-width:0;padding:9px 14px;font-size:13px;background:#0e1220;color:var(--dim);border:1px solid var(--line)}
+  .tabs button.on{background:var(--acc);color:#04120f;border-color:var(--acc)}
+  .hide{display:none!important}
+  .empty{color:var(--dim);text-align:center;padding:22px 0;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="brand"><div class="logo">J</div><h1>JNX SB4</h1></div>
+<div class="sub">License &amp; Catalog Control · v0.1</div>
+
+<div id="login" class="card">
+  <label>Admin password</label>
+  <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
+  <div class="row" style="margin-top:12px"><button onclick="login()">Sign in</button></div>
+  <div class="meta" style="margin-top:10px">Keys are generated on the server. Nothing is shipped inside the app.</div>
+</div>
+
+<div id="app" class="hide">
+  <div class="card"><div class="stats" id="stats"></div></div>
+
+  <div class="tabs">
+    <button class="on" data-tab="keys">Keys</button>
+    <button data-tab="gen">Generate</button>
+    <button data-tab="devices">Devices</button>
+    <button data-tab="catalog">Catalog</button>
+    <button data-tab="events">Events</button>
+  </div>
+
+  <section id="tab-keys">
+    <div class="card">
+      <label>Search</label>
+      <input id="q" placeholder="JNX-...." oninput="loadKeys()">
+      <div id="keylist" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-gen" class="hide">
+    <div class="card">
+      <label>How many keys</label><input id="g_count" type="number" value="1" min="1" max="100">
+      <label>Duration (days)</label><input id="g_days" type="number" value="30" min="1">
+      <label>Devices per key</label><input id="g_dev" type="number" value="1" min="1" max="20">
+      <label>Plan</label>
+      <select id="g_plan"><option value="basic">basic</option><option value="pro">pro</option><option value="lifetime">lifetime</option></select>
+      <label>Key prefix</label><input id="g_prefix" value="JNX" maxlength="6">
+      <label>Note</label><input id="g_note" placeholder="customer / reseller">
+      <div class="row" style="margin-top:12px"><button onclick="genKeys()">Generate</button></div>
+      <div id="genout" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="tab-devices" class="hide">
+    <div class="card">
+      <label>Filter by license email</label>
+      <input id="d_key" placeholder="JNX-....@jnx.local" oninput="loadDevices()">
+      <div id="devlist" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-catalog" class="hide">
+    <div class="card">
+      <label>Publish new rule set</label>
+      <label>Game</label><input id="c_game" value="freefire">
+      <label>Game build tag</label><input id="c_build" placeholder="e.g. 1.104.1">
+      <label>Notes</label><input id="c_notes" placeholder="what changed">
+      <label>Rules (JSON array)</label>
+      <textarea id="c_rules" placeholder='[{"id":"esp.v1","type":"filePatch","match":{"kind":"file","path":"Content/**/config.json"},"patches":[{"pattern":"41 42 ?? 44","replace":"41 42 00 44"}]}]'></textarea>
+      <div class="row" style="margin-top:10px"><button onclick="publish()">Publish</button><button class="ghost" onclick="rollback()">Rollback</button></div>
+      <div id="catlist" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="tab-events" class="hide">
+    <div class="card"><div id="evlist"></div></div>
+  </section>
+
+  <div class="card"><button class="ghost" onclick="logout()">Sign out</button></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const BASE = '';
+const ADMIN_EMAIL = 'admin@jnx.local';
+const SUFFIX = '@jnx.local';
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const T = k => localStorage.getItem('jnx_' + k) || '';
+const setT = (k, v) => localStorage.setItem('jnx_' + k, v);
+const $ = id => document.getElementById(id);
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
+
+async function req(path, opts={}){
+  const headers = { 'Content-Type':'application/json' };
+  if (!opts.anon) headers['Authorization'] = T('token');
+  const res = await fetch(BASE + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  let data = {}; try { data = await res.json(); } catch(e){}
+  if (res.status === 401 || res.status === 403) { if (!opts.anon && !opts.keepAuth) { logout(); throw new Error('unauthorized'); } }
+  if (!res.ok) throw new Error(data.message || ('http_' + res.status));
+  return data;
+}
+
+function block(n){
+  const a = new Uint8Array(n * 2); crypto.getRandomValues(a);
+  let s = ''; for (let i=0;i<n;i++) s += ALPHA[a[i] % ALPHA.length];
+  return s;
+}
+function genKey(prefix){
+  const p = (prefix||'JNX').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6) || 'JNX';
+  return p + '-' + block(4) + '-' + block(4) + '-' + block(4) + '-' + block(4);
+}
+
+async function login(){
+  try{
+    const r = await req('/api/collections/licenses/auth-with-password', {
+      method:'POST', anon:true, keepAuth:true,
+      body:{ identity: ADMIN_EMAIL, password: $('pw').value }
+    });
+    if (r.record.plan !== 'admin') { toast('This account is not an admin'); return; }
+    setT('token', r.token); showApp(); toast('Welcome');
+  }catch(e){ toast('Wrong password'); }
+}
+
+function showApp(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); refreshAll(); }
+function logout(){ localStorage.removeItem('jnx_token'); $('app').classList.add('hide'); $('login').classList.remove('hide'); }
+
+async function refreshAll(){ await Promise.all([loadStats(), loadKeys(), loadDevices(), loadCatalog(), loadEvents()]); }
+
+function fmtDate(v){ if(!v) return '—'; return String(v).replace('T',' ').slice(0,16); }
+function statusOf(r){ if(r.status!=='active') return 'revoked'; if(r.expires_at && new Date(r.expires_at).getTime() < Date.now()) return 'expired'; return 'active'; }
+
+async function loadStats(){
+  try{
+    const all = await req('/api/collections/licenses/records?perPage=100&sort=-created');
+    const devs = await req('/api/collections/jnx_devices/records?perPage=1');
+    const cat = await req('/api/collections/jnx_catalog/records?perPage=1&sort=-version');
+    const rows = all.items.filter(r => r.plan !== 'admin');
+    const active = rows.filter(r => statusOf(r) === 'active').length;
+    $('stats').innerHTML = `
+      <div class="stat"><b>${rows.length}</b><span>keys</span></div>
+      <div class="stat"><b>${active}</b><span>active</span></div>
+      <div class="stat"><b>${devs.totalItems}</b><span>devices</span></div>
+      <div class="stat"><b>${cat.items[0] ? cat.items[0].version : 0}</b><span>catalog</span></div>`;
+  }catch(e){}
+}
+
+async function loadKeys(){
+  const q = $('q').value.trim().toUpperCase();
+  try{
+    const filter = q ? '&filter=' + encodeURIComponent(`email ~ "${q}"`) : '';
+    const r = await req('/api/collections/licenses/records?perPage=60&sort=-created' + filter);
+    const rows = r.items.filter(x => x.plan !== 'admin');
+    const el = $('keylist');
+    if(!rows.length){ el.innerHTML = '<div class="empty">No keys yet</div>'; return; }
+    el.innerHTML = rows.map(k => {
+      const key = k.email.replace(SUFFIX,'');
+      const st = statusOf(k);
+      return `<div class="key">
+        <div>
+          <div class="mono">${key}</div>
+          <div class="meta">${k.plan} · ${k.device_count||0}/${k.max_devices||1} dev · exp ${fmtDate(k.expires_at)}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+          <span class="pill ${st}">${st}</span>
+          <button class="ghost" style="padding:7px 10px;font-size:12px;min-width:0" onclick="copyKey('${key}')">Copy</button>
+          <button class="ghost" style="padding:7px 10px;font-size:12px;min-width:0" onclick="toggleKey('${k.id}','${k.status}')">${k.status==='revoked'?'Restore':'Revoke'}</button>
+          <button class="ghost" style="padding:7px 10px;font-size:12px;min-width:0" onclick="extend('${k.id}')">+30d</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+function copyKey(k){ navigator.clipboard?.writeText(k).then(()=>toast('Copied')); }
+
+async function toggleKey(id, st){
+  try{
+    await req('/api/collections/licenses/records/' + id, { method:'PATCH', body:{ status: st === 'revoked' ? 'active' : 'revoked' } });
+    toast('Updated'); loadKeys(); loadStats();
+  }catch(e){ toast('Failed'); }
+}
+
+async function extend(id){
+  try{
+    const rec = await req('/api/collections/licenses/records/' + id);
+    const base = Math.max(Date.now(), new Date(rec.expires_at || Date.now()).getTime());
+    const next = new Date(base + 30*86400000).toISOString().replace('T',' ').replace('Z','Z');
+    await req('/api/collections/licenses/records/' + id, { method:'PATCH', body:{ expires_at: next, status:'active' } });
+    toast('+30 days'); loadKeys(); loadStats();
+  }catch(e){ toast('Failed'); }
+}
+
+async function genKeys(){
+  const count = +$('g_count').value, days = +$('g_days').value, dev = +$('g_dev').value;
+  const plan = $('g_plan').value, prefix = $('g_prefix').value, note = $('g_note').value;
+  const batch = 'B' + Date.now().toString(36).toUpperCase();
+  const exp = plan === 'lifetime' ? '2099-12-31 00:00:00.000Z'
+            : new Date(Date.now() + days*86400000).toISOString();
+  const made = [];
+  try{
+    for (let i=0;i<count;i++){
+      const key = genKey(prefix);
+      await req('/api/collections/licenses/records', { method:'POST', body:{
+        email: key + SUFFIX, password: key, passwordConfirm: key,
+        plan, status:'active', max_devices: dev, expires_at: exp, note, batch, device_count: 0
+      }});
+      made.push(key);
+    }
+    $('genout').innerHTML = `<div class="meta">batch ${batch} — ${made.length} key(s)</div>
+      <textarea id="gen_txt" readonly>${made.join('\n')}</textarea>
+      <div class="row" style="margin-top:8px"><button onclick="navigator.clipboard.writeText($('gen_txt').value).then(()=>toast('Copied'))">Copy all</button></div>`;
+    toast('Generated'); loadKeys(); loadStats();
+  }catch(e){ toast('Failed: ' + e.message); }
+}
+
+async function loadDevices(){
+  const q = $('d_key').value.trim().toUpperCase();
+  try{
+    const filter = q ? '&filter=' + encodeURIComponent(`license.email ~ "${q}"`) : '';
+    const r = await req('/api/collections/jnx_devices/records?perPage=60&sort=-last_seen&expand=license' + filter);
+    const el = $('devlist');
+    if(!r.items.length){ el.innerHTML = '<div class="empty">No devices bound</div>'; return; }
+    el.innerHTML = r.items.map(d => `
+      <div class="key">
+        <div>
+          <div>${d.device_name || 'iPhone'} <span class="meta">${d.platform||''} ${d.app_version||''}</span></div>
+          <div class="meta mono">${(d.device_id||'').slice(0,20)}… · last ${fmtDate(d.last_seen)}</div>
+          <div class="meta">${(d.expand?.license?.email || '').replace(SUFFIX,'')}</div>
+        </div>
+        <button class="ghost" style="padding:7px 10px;font-size:12px;min-width:0" onclick="unbind('${d.id}')">Unbind</button>
+      </div>`).join('');
+  }catch(e){}
+}
+
+async function unbind(id){
+  try{ await req('/api/collections/jnx_devices/records/' + id, { method:'DELETE' }); toast('Unbound'); loadDevices(); }catch(e){ toast('Failed'); }
+}
+
+async function publish(){
+  let rules;
+  try{ rules = JSON.parse($('c_rules').value); } catch(e){ return toast('Rules must be valid JSON'); }
+  try{
+    const cur = await req('/api/collections/jnx_catalog/records?perPage=1&sort=-version');
+    const version = (cur.items[0]?.version || 0) + 1;
+    if (cur.items[0]) await req('/api/collections/jnx_catalog/records/' + cur.items[0].id, { method:'PATCH', body:{ status:'archived' } });
+    await req('/api/collections/jnx_catalog/records', { method:'POST', body:{
+      game: $('c_game').value, game_build: $('c_build').value, notes: $('c_notes').value,
+      version, rules, status:'published'
+    }});
+    toast('Published v' + version); loadCatalog(); loadStats();
+  }catch(e){ toast('Failed: ' + e.message); }
+}
+
+async function rollback(){
+  try{
+    const r = await req('/api/collections/jnx_catalog/records?perPage=5&sort=-version');
+    if (r.items.length < 2) return toast('Nothing to roll back');
+    await req('/api/collections/jnx_catalog/records/' + r.items[0].id, { method:'PATCH', body:{ status:'archived' } });
+    await req('/api/collections/jnx_catalog/records/' + r.items[1].id, { method:'PATCH', body:{ status:'published' } });
+    toast('Rolled back to v' + r.items[1].version); loadCatalog();
+  }catch(e){ toast('Failed'); }
+}
+
+async function loadCatalog(){
+  try{
+    const r = await req('/api/collections/jnx_catalog/records?perPage=20&sort=-version');
+    $('catlist').innerHTML = r.items.length ? r.items.map(c => `
+      <div class="key"><div><div>v${c.version} · ${c.game_build||'—'}</div>
+      <div class="meta">${(c.rules||[]).length} rule(s) · ${fmtDate(c.updated)}</div></div>
+      <span class="pill ${c.status==='published'?'active':'expired'}">${c.status}</span></div>`).join('')
+      : '<div class="empty">No catalog published yet</div>';
+  }catch(e){}
+}
+
+async function loadEvents(){
+  try{
+    const r = await req('/api/collections/jnx_events/records?perPage=30&sort=-created');
+    $('evlist').innerHTML = r.items.length ? r.items.map(e => `
+      <div class="key"><div class="mono">${e.kind}</div><div class="meta">${fmtDate(e.created)}</div></div>`).join('')
+      : '<div class="empty">No events</div>';
+  }catch(e){}
+}
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    ['keys','gen','devices','catalog','events'].forEach(t=>{
+      $('tab-'+t).classList.toggle('hide', t !== b.dataset.tab);
+    });
+  };
+});
+
+if (T('token')) { loadStats().then(showApp).catch(()=>{}); }
+</script>
+</body>
+</html>
