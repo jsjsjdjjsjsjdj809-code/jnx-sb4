@@ -11,3 +11,10 @@
 - Memory-level patches (aim/ESP) need jailbreak/exploit provider — not implemented, documented
 - Stock-iOS container access falls back to Files-imported GameData folder
 - Vendor .dmod/.3105 asset decryption: key not recovered (AES-GCM + signature, key inside binary)
+
+## 2026-12-11 22:20 — build blocker identified
+- GitHub Actions cancels `macos-14` / `macos-15` jobs instantly for this account (account created 2026-12-11, brand new).
+- `macos-13` jobs stay queued and never start (~30 min).
+- ubuntu runners work fine -> the repository and workflow are valid; it is a macOS-entitlement issue on the account.
+- Workaround shipped: web client (PWA) at https://jnx-sb4-app.web.zaka.live using the same license keys.
+- When the account is older (a few days) or has a payment method added, `Build IPA` will produce both unsigned IPAs.
