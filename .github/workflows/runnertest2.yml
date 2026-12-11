@@ -1,7 +1,0 @@
-name: RunnerTest2
-on: [workflow_dispatch]
-jobs:
-  mac13:
-    runs-on: macos-13
-    steps:
-      - run: echo m13
