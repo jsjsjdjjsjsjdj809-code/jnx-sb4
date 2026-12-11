@@ -1,0 +1,19 @@
+name: RunnerTest
+on: [workflow_dispatch]
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - run: echo win
+  mac:
+    runs-on: macos-latest
+    steps:
+      - run: echo mac
+  mac15:
+    runs-on: macos-15
+    steps:
+      - run: echo m15
+  lin:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo lin
